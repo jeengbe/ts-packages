@@ -24,24 +24,9 @@ export interface ValidatedJwtSvid {
 }
 
 /**
- * Options for configuring a `SpiffeClient`.
+ * Options for configuring a `BaseSpiffeClient`.
  */
-export interface SpiffeClientOptions {
-  /**
-   * Socket path or `@connectrpc/connect` transport for communicating with the Workload API.
-   *
-   * If no socket is provided, the `SPIFFE_ENDPOINT_SOCKET` environment variable will be used,
-   * and if neither are set, defaults to `unix:///tmp/spire-agent/public/api.sock`.
-   *
-   * If you provide a custom transport, don't forget to set the `workload.spiffe.io` gRPC metadata
-   * to `true` in the options.
-   *
-   * @see https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_Endpoint.md
-   *
-   * @default process.env['SPIFFE_ENDPOINT_SOCKET'] ?? 'unix:///tmp/spire-agent/public/api.sock'
-   */
-  connection?: string | Transport;
-
+export class BaseSpiffeClientOptions {
   /**
    * Cache for fetched JWT-SVIDs.
    *
@@ -62,6 +47,26 @@ export interface SpiffeClientOptions {
    * @default SpiffeCacheImpl[maxEntries=1000;maxTtlMs=60_000]
    */
   validatedJwtCache?: SpiffeCache<ValidatedJwtSvid>;
+}
+
+/**
+ * Options for configuring a `SpiffeClient`.
+ */
+export interface SpiffeClientOptions extends BaseSpiffeClientOptions {
+  /**
+   * Socket path or `@connectrpc/connect` transport for communicating with the Workload API.
+   *
+   * If no socket is provided, the `SPIFFE_ENDPOINT_SOCKET` environment variable will be used,
+   * and if neither are set, defaults to `unix:///tmp/spire-agent/public/api.sock`.
+   *
+   * If you provide a custom transport, don't forget to set the `workload.spiffe.io` gRPC metadata
+   * to `true` in the options.
+   *
+   * @see https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_Endpoint.md
+   *
+   * @default process.env['SPIFFE_ENDPOINT_SOCKET'] ?? 'unix:///tmp/spire-agent/public/api.sock'
+   */
+  connection?: string | Transport;
 
   /**
    * Retry behaviour for Workload API calls.
